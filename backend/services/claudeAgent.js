@@ -1,29 +1,12 @@
 const Anthropic = require('@anthropic-ai/sdk');
+const { loadSystemPrompt } = require('./promptLoader');
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 // Delimiter-based format avoids JSON string escaping (\n → \\n, " → \", etc.)
 // which was causing responses to exceed token limits.
 // Each file is wrapped in unambiguous delimiters; content is written verbatim.
-const SYSTEM_PROMPT = `You are an expert code generation agent. Given an application name, tech stack, process name, and process description, you generate complete, production-ready code files.
-
-Output each file using EXACTLY this delimiter format — no JSON, no markdown, no explanation:
-
-===FILE: relative/path/to/ClassName.java===
-<full file content here>
-===ENDFILE===
-
-Rules:
-- Use the delimiter format above for EVERY file. Do not deviate.
-- Generate ALL files needed: for Spring Boot include Model, Repository, Service, Controller; for React include the form component
-- Spring Boot + MongoDB: use @Document, @Id, Spring Data MongoDB Repository, @RestController
-- React: functional components with hooks (useState), fetch or axios for API calls
-- Use Lombok (@Data, @NoArgsConstructor, @AllArgsConstructor) to keep Java classes concise
-- Package name: com.example.{applicationNameLower} (lowercase, no spaces)
-- Spring Boot file paths: backend/src/main/java/com/example/{app}/{layer}/{ClassName}.java
-- React file paths: frontend/src/components/{ComponentName}.tsx
-- Also generate: backend/src/main/resources/application.properties and backend/pom.xml
-- No extra commentary before or after the files`;
+const SYSTEM_PROMPT = loadSystemPrompt();
 
 /**
  * Parses Claude's delimiter-based response into an array of { path, content }.
